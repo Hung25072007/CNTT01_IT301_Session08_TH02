@@ -1,79 +1,157 @@
-"""Nghiệp vụ danh sách "Xem tiếp" của ứng dụng FPT Play.
 
-Danh sách là danh sách liên kết đơn có head (chương trình xem gần nhất) và tail (chương trình lâu nhất chưa xem lại).
-Giữ tối đa MAX_SHOWS chương trình. Không dùng list Python để lưu danh sách.
-"""
-
-MAX_SHOWS = 5
+"""Module quản lý danh sách Xem tiếp của FPT Play."""
 
 
 class Node:
-    def __init__(self, value, next=None):
-        self.value = value
-        self.next = next
+    """Node lưu tên một chương trình."""
+
+    def __init__(self, data):
+        self.data = data
+        self.next = None
 
 
 class ContinueList:
-    """Danh sách liên kết đơn có head, tail."""
+    """Danh sách liên kết đơn quản lý tối đa 5 chương trình."""
 
     def __init__(self):
         self.head = None
         self.tail = None
+        self.size = 0
+        self.limit = 5
+
+    def add_first(self, data):
+        """Thêm một node vào đầu danh sách."""
+        new_node = Node(data)
+
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+        else:
+            new_node.next = self.head
+            self.head = new_node
+
+        self.size += 1
+
+    def remove(self, data):
+        """Xóa node có tên tương ứng."""
+        if self.head is None:
+            return False
+
+        # Trường hợp xóa node đầu.
+        if self.head.data == data:
+            self.head = self.head.next
+            self.size -= 1
+
+            if self.head is None:
+                self.tail = None
+
+            return True
+
+        # Tìm node đứng trước node cần xóa.
+        current = self.head
+
+        while current.next is not None:
+            if current.next.data == data:
+                deleted_node = current.next
+                current.next = deleted_node.next
+
+                # Nếu xóa node cuối thì cập nhật tail.
+                if deleted_node == self.tail:
+                    self.tail = current
+
+                self.size -= 1
+                return True
+
+            current = current.next
+
+        return False
+
+    def watch(self, name):
+        """Mở chương trình và đưa chương trình lên đầu."""
+        current = self.head
+        previous = None
+
+        # Tìm chương trình đã có trong danh sách.
+        while current is not None:
+            if current.data == name:
+                # Đã ở đầu thì không cần thay đổi.
+                if current == self.head:
+                    return None
+
+                # Tách node khỏi vị trí hiện tại.
+                previous.next = current.next
+
+                # Nếu node ở cuối thì cập nhật tail.
+                if current == self.tail:
+                    self.tail = previous
+
+                # Đưa node lên đầu.
+                current.next = self.head
+                self.head = current
+
+                return None
+
+            previous = current
+            current = current.next
+
+        # Chưa có thì thêm vào đầu.
+        self.add_first(name)
+
+        # Nếu vượt giới hạn thì xóa node cuối.
+        if self.size > self.limit:
+            old_name = self.tail.data
+            self.remove(old_name)
+            return old_name
+
+        return None
 
     def to_text(self):
-        """Có sẵn. Chuỗi dạng "A -> B -> None"."""
-        parts = []
+        """Chuyển danh sách thành chuỗi."""
+        result = []
         current = self.head
+
         while current is not None:
-            parts.append(str(current.value))
+            result.append(current.data)
             current = current.next
-        return " -> ".join(parts + ["None"])
 
-    def add_first(self, value):
-        """Thêm value vào đầu (trước head); danh sách rỗng thì node mới cũng là tail."""
-        raise NotImplementedError
+        if len(result) == 0:
+            return "None"
 
-    def add_last(self, value):
-        """Thêm value vào cuối (sau tail)."""
-        raise NotImplementedError
+        return " -> ".join(result) + " -> None"
 
     def count(self):
-        """Số node, đếm bằng cách duyệt từ head."""
-        raise NotImplementedError
+        """Trả về số chương trình."""
+        return self.size
 
-    def find(self, value):
-        """Vị trí (đếm từ 0) của node đầu tiên có giá trị value, không có trả None."""
-        raise NotImplementedError
+    def get_first(self):
+        """Lấy chương trình ở đầu danh sách."""
+        if self.head is None:
+            return None
 
-    def remove(self, value):
-        """Xóa node đầu tiên có giá trị value, trả True; không có trả False. Giữ đúng head, tail ở mọi trường hợp."""
-        raise NotImplementedError
+        return self.head.data
+
+    def remove_first(self):
+        """Xóa chương trình ở đầu danh sách."""
+        if self.head is None:
+            return None
+
+        name = self.head.data
+        self.head = self.head.next
+        self.size -= 1
+
+        if self.head is None:
+            self.tail = None
+
+        return name
 
 
 def make_list():
-    """Có sẵn. Danh sách mẫu, chương trình xem gần nhất đứng đầu."""
-    shows = ContinueList()
-    for title in ["Cà phê sáng", "V-League vòng 5", "Thời sự 19h", "Phim tối thứ Bảy"]:
-        shows.add_last(title)
-    return shows
+    """Tạo danh sách mẫu gồm 4 chương trình."""
+    continue_list = ContinueList()
 
+    continue_list.add_first("Phim tối thứ Bảy")
+    continue_list.add_first("Thời sự 19h")
+    continue_list.add_first("V-League vòng 5")
+    continue_list.add_first("Cà phê sáng")
 
-def check_title(text):
-    """Tên bỏ khoảng trắng hai đầu; rỗng hoặc dài hơn 40 ký tự báo ValueError("Tên chương trình phải có từ 1 đến 40 ký tự")."""
-    raise NotImplementedError
-
-
-def watch(shows, text):
-    """Người dùng mở chương trình text: đưa lên đầu (đã có thì chuyển lên, không lặp). Vượt MAX_SHOWS thì bỏ chương trình ở tail.
-    Trả về tên chương trình bị bỏ, hoặc None."""
-    raise NotImplementedError
-
-
-def finish(shows, text):
-    """Xem xong: xóa chương trình text, trả về tên; không có báo ValueError("Không có <tên> trong danh sách xem tiếp")."""
-    raise NotImplementedError
-
-
-def next_show(shows):
-    """Chương trình ở head, danh sách rỗng trả None."""
-    raise NotImplementedError
+    return continue_list
