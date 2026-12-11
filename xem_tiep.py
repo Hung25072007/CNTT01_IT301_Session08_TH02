@@ -1,9 +1,9 @@
 
-"""Module quản lý danh sách Xem tiếp của FPT Play."""
+"""Quản lý danh sách Xem tiếp FPT Play."""
 
 
 class Node:
-    """Node lưu tên một chương trình."""
+    """Node lưu thông tin một chương trình."""
 
     def __init__(self, data):
         self.data = data
@@ -11,147 +11,133 @@ class Node:
 
 
 class ContinueList:
-    """Danh sách liên kết đơn quản lý tối đa 5 chương trình."""
+    """Danh sách liên kết đơn quản lý chương trình xem tiếp."""
 
     def __init__(self):
         self.head = None
         self.tail = None
         self.size = 0
-        self.limit = 5
 
-    def add_first(self, data):
-        """Thêm một node vào đầu danh sách."""
-        new_node = Node(data)
+    def to_text(self):
+        """Chuyển danh sách thành chuỗi."""
+        result = ""
+        current = self.head
+
+        while current is not None:
+            result += current.data + " -> "
+            current = current.next
+
+        return result + "None"
+
+    def add_first(self, ten):
+        """Thêm chương trình vào đầu danh sách."""
+        node = Node(ten)
 
         if self.head is None:
-            self.head = new_node
-            self.tail = new_node
+            self.head = node
+            self.tail = node
         else:
-            new_node.next = self.head
-            self.head = new_node
+            node.next = self.head
+            self.head = node
 
         self.size += 1
 
-    def remove(self, data):
-        """Xóa node có tên tương ứng."""
-        if self.head is None:
-            return False
-
-        # Trường hợp xóa node đầu.
-        if self.head.data == data:
-            self.head = self.head.next
-            self.size -= 1
-
-            if self.head is None:
-                self.tail = None
-
-            return True
-
-        # Tìm node đứng trước node cần xóa.
-        current = self.head
-
-        while current.next is not None:
-            if current.next.data == data:
-                deleted_node = current.next
-                current.next = deleted_node.next
-
-                # Nếu xóa node cuối thì cập nhật tail.
-                if deleted_node == self.tail:
-                    self.tail = current
-
-                self.size -= 1
-                return True
-
-            current = current.next
-
-        return False
-
-    def watch(self, name):
-        """Mở chương trình và đưa chương trình lên đầu."""
+    def remove(self, ten):
+        """Xóa chương trình theo tên."""
         current = self.head
         previous = None
 
-        # Tìm chương trình đã có trong danh sách.
         while current is not None:
-            if current.data == name:
-                # Đã ở đầu thì không cần thay đổi.
-                if current == self.head:
-                    return None
+            if current.data == ten:
+                if previous is None:
+                    self.head = current.next
+                else:
+                    previous.next = current.next
 
-                # Tách node khỏi vị trí hiện tại.
-                previous.next = current.next
-
-                # Nếu node ở cuối thì cập nhật tail.
                 if current == self.tail:
                     self.tail = previous
 
-                # Đưa node lên đầu.
-                current.next = self.head
-                self.head = current
+                self.size -= 1
 
-                return None
+                if self.head is None:
+                    self.tail = None
+
+                return True
 
             previous = current
             current = current.next
 
-        # Chưa có thì thêm vào đầu.
-        self.add_first(name)
+        return False
 
-        # Nếu vượt giới hạn thì xóa node cuối.
-        if self.size > self.limit:
-            old_name = self.tail.data
-            self.remove(old_name)
-            return old_name
-
-        return None
-
-    def to_text(self):
-        """Chuyển danh sách thành chuỗi."""
-        result = []
+    def contains(self, ten):
+        """Kiểm tra chương trình đã tồn tại chưa."""
         current = self.head
 
         while current is not None:
-            result.append(current.data)
+            if current.data == ten:
+                return True
             current = current.next
 
-        if len(result) == 0:
-            return "None"
-
-        return " -> ".join(result) + " -> None"
-
-    def count(self):
-        """Trả về số chương trình."""
-        return self.size
-
-    def get_first(self):
-        """Lấy chương trình ở đầu danh sách."""
-        if self.head is None:
-            return None
-
-        return self.head.data
-
-    def remove_first(self):
-        """Xóa chương trình ở đầu danh sách."""
-        if self.head is None:
-            return None
-
-        name = self.head.data
-        self.head = self.head.next
-        self.size -= 1
-
-        if self.head is None:
-            self.tail = None
-
-        return name
+        return False
 
 
 def make_list():
     """Tạo danh sách mẫu gồm 4 chương trình."""
-    continue_list = ContinueList()
+    danh_sach = ContinueList()
 
-    continue_list.add_first("Phim tối thứ Bảy")
-    continue_list.add_first("Thời sự 19h")
-    continue_list.add_first("V-League vòng 5")
-    continue_list.add_first("Cà phê sáng")
+    danh_sach.add_first("Phim tối thứ Bảy")
+    danh_sach.add_first("Thời sự 19h")
+    danh_sach.add_first("V-League vòng 5")
+    danh_sach.add_first("Cà phê sáng")
 
-    return continue_list
+    return danh_sach
+
+
+def watch(danh_sach, ten):
+    """Mở chương trình và đưa lên đầu danh sách."""
+    ten = ten.strip()
+
+    if ten == "":
+        raise ValueError("Tên chương trình không được để trống.")
+
+    if len(ten) > 40:
+        raise ValueError("Tên chương trình không được dài quá 40 ký tự.")
+
+    if danh_sach.head is not None and danh_sach.head.data == ten:
+        return f"Đang xem: {ten}."
+
+    if danh_sach.contains(ten):
+        danh_sach.remove(ten)
+
+    danh_sach.add_first(ten)
+
+    if danh_sach.size > 5:
+        ten_cu = danh_sach.tail.data
+        danh_sach.remove(ten_cu)
+        return (
+            f"Đang xem: {ten}.\n"
+            f"Đã bỏ chương trình cũ nhất: {ten_cu}."
+        )
+
+    return f"Đang xem: {ten}."
+
+
+def next_show(danh_sach):
+    """Lấy chương trình ở đầu danh sách."""
+    if danh_sach.head is None:
+        raise ValueError("Danh sách Xem tiếp đang trống.")
+
+    return f"Xem tiếp: {danh_sach.head.data}."
+
+
+def finish(danh_sach, ten):
+    """Đánh dấu chương trình đã xem xong bằng cách xóa khỏi danh sách."""
+    ten = ten.strip()
+
+    if ten == "":
+        raise ValueError("Tên chương trình không được để trống.")
+
+    if not danh_sach.remove(ten):
+        raise ValueError("Không tìm thấy chương trình.")
+
+    return f"Đã đánh dấu xem xong: {ten}."
