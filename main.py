@@ -1,12 +1,12 @@
 
-"""Chương trình CLI FPT Play - Xem tiếp."""
-
-from xem_tiep import make_list
+"""Chương trình menu dòng lệnh danh sách Xem tiếp FPT Play. Chạy: python main.py"""
+from xem_tiep import make_list, watch, finish, next_show
 
 
 def show_menu():
-    """Hiển thị menu chính."""
-    print("\n===== FPT PLAY - XEM TIẾP =====")
+    """Có sẵn. In menu chính."""
+    print()
+    print("===== FPT PLAY - XEM TIẾP =====")
     print("1. Xem danh sách")
     print("2. Mở một chương trình")
     print("3. Xem tiếp")
@@ -15,58 +15,41 @@ def show_menu():
 
 
 def main():
-    """Chạy chương trình quản lý Xem tiếp."""
-    continue_list = make_list()
+    """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in Lỗi: <thông báo>."""
+    danh_sach = make_list()
 
     while True:
         show_menu()
+        chon = input("Chọn chức năng (1-5): ").strip()
 
-        choice = input("Chọn chức năng (1-5): ").strip()
+        try:
+            if chon == "1":
+                print(danh_sach.to_text())
+                print(f"Có {danh_sach.size} chương trình")
 
-        if choice == "1":
-            print(continue_list.to_text())
-            print(f"Có {continue_list.count()} chương trình")
+            elif chon == "2":
+                ten = input("Tên chương trình: ").strip()
+                ket_qua = watch(danh_sach, ten)
+                print(ket_qua)
 
-        elif choice == "2":
-            name = input("Tên chương trình: ").strip()
+            elif chon == "3":
+                chuong_trinh = next_show(danh_sach)
+                print(chuong_trinh)
 
-            if name == "":
-                print("Tên chương trình không được để trống.")
-                continue
+            elif chon == "4":
+                ten = input("Tên chương trình: ").strip()
+                ket_qua = finish(danh_sach, ten)
+                print(ket_qua)
 
-            if len(name) > 40:
-                print("Tên chương trình không được vượt quá 40 ký tự.")
-                continue
+            elif chon == "5":
+                print("Thoát chương trình.")
+                break
 
-            old_name = continue_list.watch(name)
-
-            print(f"Đang xem: {name}.")
-
-            if old_name is not None:
-                print(f"Đã bỏ chương trình cũ nhất: {old_name}.")
-
-        elif choice == "3":
-            name = continue_list.get_first()
-
-            if name is None:
-                print("Danh sách Xem tiếp đang trống.")
             else:
-                print(f"Đang xem tiếp: {name}.")
+                print("Lỗi: Vui lòng chọn chức năng từ 1 đến 5.")
 
-        elif choice == "4":
-            name = continue_list.remove_first()
-
-            if name is None:
-                print("Không có chương trình để đánh dấu đã xem xong.")
-            else:
-                print(f"Đã xem xong: {name}.")
-
-        elif choice == "5":
-            print("Đã thoát chương trình.")
-            break
-
-        else:
-            print("Lựa chọn không hợp lệ. Vui lòng chọn từ 1 đến 5.")
+        except ValueError as e:
+            print(f"Lỗi: {e}")
 
 
 if __name__ == "__main__":
